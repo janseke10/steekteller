@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steekteller">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3ebdd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141c33" media="(prefers-color-scheme: dark)">
+<title>Steekteller</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, hobby
+   IDEA a knitting needle holding one row of double-knit stitch pairs, in her two yarns
+   PICTURE the needle row: 50 two-colour V's, filled up to the count, grouped in tens
+   COLOUR Blue night ground, Beige desert ink and stitches, one warm accent for the tens
+   TYPE Fraunces for the count, Nunito Sans for the rest
+   LAYOUT one screen: title + naald top, huge tap area with count and row, controls at the bottom */
+:root{color-scheme:light;--bg:#f3ebdd;--panel:#e8dcc6;--ink:#1b2747;--soft:#5b6684;--blue:#22325c;--beige:#cdb48a;--accent:#d9633b;--line:#cbb994}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141c33;--panel:#1e2a4a;--ink:#efe3cc;--soft:#a9a08f;--blue:#d9c7a7;--beige:#3a4a78;--line:#33416b}}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow-x:hidden;overflow-y:auto;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.app{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding-block:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:760px;margin:0 auto;gap:14px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:800 clamp(30px,6vw,42px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0}
+.naald{font-weight:700;color:var(--soft);white-space:nowrap}
+.naald b{color:var(--ink);font-size:20px}
+#tap{position:relative;border:0;border-radius:22px;background:var(--panel);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vh,26px);cursor:pointer;padding:20px 14px;font:inherit;touch-action:manipulation;transition:transform .08s}
+#tap:active{transform:scale(.985)}
+#tap:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.count{font:800 clamp(96px,26vw,190px)/.9 Fraunces,Georgia,serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.of{font-weight:700;font-size:18px;color:var(--soft)}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.6vw,12px);width:100%;max-width:560px}
+.ten{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1px;padding:5px 3px;border-bottom:3px solid var(--line);border-radius:3px}
+.ten.full{border-color:var(--accent)}
+.st{aspect-ratio:1/1.5}
+.st svg{width:100%;height:100%;display:block}
+.st .a{fill:var(--line)}.st .b{fill:none}
+.st.on .a{fill:var(--blue)}.st.on .b{fill:var(--beige)}
+.hint{color:var(--soft);font-size:14px;text-align:center;max-width:34ch}
+#heard{min-height:1.4em;font-size:15px;color:var(--soft);text-align:center}
+.done{position:absolute;inset:0;border-radius:22px;background:var(--accent);opacity:0;pointer-events:none;transition:opacity .5s}
+.done.flash{opacity:.35;transition:none}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bar button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 16px "Nunito Sans",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.bar button:hover{background:var(--panel)}
+.bar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#mic.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#mic[hidden]{display:none}
+.set{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;color:var(--soft);font-size:14px}
+.set input{width:4.2em;font:700 16px "Nunito Sans",system-ui,sans-serif;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+#note{color:var(--soft);font-size:13px;text-align:center;min-height:1em}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)!important;max-width:min(240px,32vh);gap:2px}#tap{min-height:0;padding:16px 12px;gap:10px}.count{font-size:clamp(72px,14vh,120px)}.bar button{min-height:48px}}
+@media(max-height:620px){.count{font-size:clamp(72px,18vh,120px)}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){#tap,.done{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1>Steekteller</h1>
+    <div class="naald">naald <b id="rowNo">1</b></div>
+  </header>
+
+  <button id="tap" aria-label="Tel een steekpaar">
+    <div class="done" id="done"></div>
+    <div class="count" id="count">0</div>
+    <div class="of">van <span id="ofN">50</span> steekparen</div>
+    <div class="row" id="row"></div>
+    <div id="heard"></div>
+    <div class="hint" id="hint">Tik ergens op dit vlak, druk op het pedaal of zeg “steek”.</div>
+  </button>
+
+  <div>
+    <div class="bar">
+      <button id="minus">−1</button>
+      <button id="mic" hidden>Praat</button>
+      <button id="prevRow">− naald</button>
+      <button id="reset">Opnieuw</button>
+    </div>
+    <div class="set" style="margin-top:10px">
+      <label for="target">Steekparen per naald</label>
+      <input id="target" type="number" inputmode="numeric" min="1" max="400" value="50">
+    </div>
+    <div id="note"></div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+let s = {n:0, row:1, target:50};
+try { const v = JSON.parse(localStorage.getItem('steekteller')||'null'); if (v) s = Object.assign(s, v); } catch(e) {}
+const save = () => { try { localStorage.setItem('steekteller', JSON.stringify(s)); } catch(e) {} };
+
+/* sound: soft click per stitch, double tone at each ten, chord at end of naald */
+let ac = null;
+function tone(f, t0, d, vol){
+  try {
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0;
+    o.frequency.value = f; o.type = 'sine';
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch(e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e) {} };
+
+const V = '<svg viewBox="0 0 10 15"><path class="a" d="M0 1 L5 6 L5 14 L0 9Z"/><path class="a" d="M10 1 L5 6 L5 14 L10 9Z" style="opacity:.75"/><path class="b" d="M10 1 L5 6 L5 14 L10 9Z"/></svg>';
+
+function render(){
+  $('count').textContent = s.n;
+  $('ofN').textContent = s.target;
+  $('rowNo').textContent = s.row;
+  if ($('target') !== document.activeElement) $('target').value = s.target;
+  const groups = Math.ceil(s.target / 10), cols = Math.min(5, groups);
+  const row = $('row');
+  row.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  row.hidden = s.target > 100;
+  let h = '';
+  for (let g = 0; g < groups; g++) {
+    const size = Math.min(10, s.target - g*10);
+    let cells = '';
+    for (let i = 0; i < size; i++) cells += `<div class="st${g*10+i < s.n ? ' on' : ''}">${V}</div>`;
+    h += `<div class="ten${s.n >= g*10+size ? ' full' : ''}" style="grid-template-columns:repeat(${size},minmax(0,1fr))">${cells}</div>`;
+  }
+  row.innerHTML = h;
+  save();
+}
+
+function add(){
+  s.n++;
+  if (s.n >= s.target) {
+    tone(660,0,.18,.25); tone(880,.14,.3,.25); buzz([60,60,140]);
+    const d = $('done'); d.classList.add('flash'); requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('flash')));
+    note(`Naald ${s.row} klaar: ${s.target} steekparen.`);
+    s.row++; s.n = 0;
+  } else if (s.n % 10 === 0) { tone(520,0,.12,.2); tone(520,.15,.12,.2); buzz([40,50,40]); }
+  else { tone(420,0,.06,.08); buzz(15); }
+  render();
+}
+function sub(){
+  if (s.n > 0) s.n--;
+  else if (s.row > 1) { s.row--; s.n = s.target - 1; }
+  tone(300,0,.08,.1); render();
+}
+let nt; function note(t){ $('note').textContent = t; clearTimeout(nt); nt = setTimeout(()=>$('note').textContent='', 6000); }
+
+$('tap').addEventListener('click', add);
+$('minus').addEventListener('click', sub);
+$('prevRow').addEventListener('click', () => { if (s.row > 1) { s.row--; render(); } });
+$('reset').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (b.dataset.sure) { s.n = 0; s.row = 1; delete b.dataset.sure; b.textContent = 'Opnieuw'; render(); note('Teller op nul, naald 1.'); return; }
+  b.dataset.sure = 1; b.textContent = 'Zeker?';
+  setTimeout(() => { delete b.dataset.sure; b.textContent = 'Opnieuw'; }, 3000);
+});
+$('target').addEventListener('change', e => { const v = Math.max(1, Math.min(400, parseInt(e.target.value)||50)); s.target = v; if (s.n >= v) s.n = 0; render(); });
+
+/* Bluetooth page-turner pedals send arrow / page keys */
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); add(); }
+  else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); sub(); }
+});
+
+/* voice: "steek" adds one, "terug" takes one off (Safari's own speech recognition) */
+const PLUS = /(^|[^a-zà-ÿ])(steek|steken|steak|stek|steeg|stake)(?=$|[^a-zà-ÿ])/g, MIN = /(^|[^a-zà-ÿ])(terug|fout)(?=$|[^a-zà-ÿ])/g;
+const cnt = (t, re) => ((t||'').toLowerCase().match(re)||[]).length;
+let got = {};
+function apply(i, text){
+  const g = got[i] || {p:0, m:0};
+  const p = cnt(text, PLUS), m = cnt(text, MIN);
+  for (let k = g.p; k < p; k++) add();
+  for (let k = g.m; k < m; k++) sub();
+  got[i] = {p:Math.max(g.p,p), m:Math.max(g.m,m)};
+  if (text && text.trim()) $('heard').textContent = '“' + text.trim().slice(-40) + '”';
+}
+
+/* keep the screen on while counting */
+let lock = null;
+async function keepAwake(){ try { if ('wakeLock' in navigator && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch(e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+document.addEventListener('click', keepAwake, {once:true});
+
+let listening = false, rec = null;
+function setMic(on){ listening = on; $('mic').classList.toggle('on', on); $('mic').textContent = on ? 'Stop' : 'Praat'; }
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) note('Praten werkt hier niet. Op de iPhone: zet Siri of Dicteren aan (Instellingen › Algemeen › Toetsenbord › Dicteer) en open deze pagina in Safari.');
+else {
+  $('mic').hidden = false;
+  const begin = () => {
+    rec = new SR(); rec.lang = 'nl-NL'; rec.continuous = true; rec.interimResults = true;
+    got = {};
+    rec.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) apply(i, ev.results[i][0].transcript); };
+    rec.onerror = ev => {
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { setMic(false); note('Geen toegang tot de microfoon of spraakherkenning. Sta het toe bij Instellingen › Safari › Microfoon, en zet Dicteren aan.'); }
+    };
+    rec.onend = () => { if (listening) setTimeout(() => { if (listening) { try { begin(); } catch(e) { setMic(false); } } }, 150); };
+    rec.start();
+  };
+  $('mic').addEventListener('click', () => {
+    if (listening) { setMic(false); try { rec && rec.stop(); } catch(e) {} return; }
+    try { setMic(true); begin(); keepAwake(); } catch(e) { setMic(false); note('Luisteren lukte niet.'); }
+  });
+}
+
+render();
+}
+</script>
+</body>
+</html>
